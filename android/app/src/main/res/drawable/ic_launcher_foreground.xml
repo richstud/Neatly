@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- main sparkle -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M50,30 C52,45 57,51 72,53 C57,55 52,61 50,76 C48,61 43,55 28,53 C43,51 48,45 50,30 Z" />
+    <!-- small sparkle -->
+    <path android:fillColor="#D9FFF8"
+        android:pathData="M72,30 C73,36 75,38 81,39 C75,40 73,42 72,48 C71,42 69,40 63,39 C69,38 71,36 72,30 Z" />
+    <!-- tiny dot -->
+    <path android:fillColor="#D9FFF8"
+        android:pathData="M74,68 m-3,0 a3,3 0,1 1,6 0 a3,3 0,1 1,-6 0" />
+</vector>

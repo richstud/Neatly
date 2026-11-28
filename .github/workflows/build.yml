@@ -1,0 +1,60 @@
+name: Build release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Fills in any missing standard files (gradle wrapper, default icons) without overwriting ours.
+      - run: flutter create --platforms=android --org com.growwww --project-name neatly .
+      - run: flutter pub get
+
+      # Signing key comes from repository secrets; it is never stored in the repo.
+      - name: Set up upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+            {
+              echo "storeFile=upload-keystore.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyPassword=$KEY_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+            } > android/key.properties
+            echo "Release signing enabled."
+          else
+            echo "::warning::No KEYSTORE_BASE64 secret - building with the debug key (not accepted by Google Play)."
+          fi
+
+      # Each run gets a higher version code, which Google Play requires.
+      - run: flutter build appbundle --release --build-number=${{ github.run_number }}
+      - run: flutter build apk --release --build-number=${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neatly-play-bundle
+          path: build/app/outputs/bundle/release/app-release.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neatly-apk
+          path: build/app/outputs/flutter-apk/app-release.apk

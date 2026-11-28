@@ -38,7 +38,7 @@ Needs Flutter (stable) and Android Studio / Android SDK.
 
 ```bash
 cd neatly
-flutter create --platforms=android --org com.growwww --project-name neatly .   # adds gradle wrapper etc., keeps our files
+bash tool/setup_android.sh   # creates the Gradle files that match your Flutter version
 flutter pub get
 flutter run                 # phone connected with USB debugging
 flutter build apk --release # APK at build/app/outputs/flutter-apk/app-release.apk

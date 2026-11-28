@@ -48,6 +48,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "sdkInt" -> result.success(Build.VERSION.SDK_INT)
+                    "timezone" -> result.success(java.util.TimeZone.getDefault().id)
                     "storageInfo" -> {
                         val s = StatFs(Environment.getDataDirectory().path)
                         result.success(mapOf("total" to s.totalBytes, "free" to s.availableBytes))

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -31,8 +31,11 @@ class NotificationService {
   static Future<void> _initTimezone() async {
     tzdata.initializeTimeZones();
     try {
-      final name = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(name));
+      // Phone's timezone id (e.g. Asia/Kolkata) from MainActivity. In the
+      // background isolate this channel is unavailable and we fall back below;
+      // snooze times are absolute instants, so the zone doesn't affect them.
+      final name = await const MethodChannel('neatly/native').invokeMethod<String>('timezone');
+      tz.setLocalLocation(tz.getLocation(name ?? 'Asia/Kolkata'));
     } catch (_) {
       try {
         tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
